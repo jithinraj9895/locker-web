@@ -1,7 +1,7 @@
 // src/services/api.js
 import axios from "axios";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5091/api";
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5268/api";
 
 export const api = axios.create({
     baseURL: API_BASE,
@@ -13,6 +13,20 @@ export async function getVault(vaultId) {
     try {
         const res = await api.get(`/vault/${vaultId}`);
         return res.data; // { encryptedData, updatedAt }
+    } catch (err) {
+        throw new Error(err?.response?.data?.message || "Failed to fetch vault");
+    }
+}
+
+export async function getLatestVault(pageNo, limit) {
+    try {
+        const res = await api.get("/vault/top", {
+            params: {
+                pageNo,
+                limit
+            }
+        });
+        return res.data;
     } catch (err) {
         throw new Error(err?.response?.data?.message || "Failed to fetch vault");
     }
@@ -33,3 +47,5 @@ export async function updateVault(vaultId, encryptedData) {
         throw new Error(err?.response?.data?.message || "Failed to update vault");
     }
 }
+
+
