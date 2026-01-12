@@ -15,13 +15,47 @@ export default function KeyManager({ onKeyReady }) {
     const [key, setKey] = useState("");
     const [status, setStatus] = useState("Save this key offline. If lost — vault cannot be recovered.");
     const [latestVaults, setLatestVaults] = useState([]);
+    const [page, setPage] = useState(1);
+    const [hasNext, setHasNext] = useState(false);
+    const limit = 4;
+
+    const sleepingVaults = [
+        {
+            vaultId: "⏳ Application is sleeping...",
+            dateTime: "2024-01-01"
+        },
+        {
+            vaultId: "💤 Waiting for first request...",
+            dateTime: "2024-01-01"
+        },
+        {
+            vaultId: "🚀 Server will wake up shortly...",
+            dateTime: "2024-01-01"
+        },
+        {
+            vaultId: "⚡ Please wait...",
+            dateTime: "2024-01-01"
+        }
+    ];
+
+
+
+
+    async function loadVaults(p) {
+        const res = await getLatestVault(p, limit + 1);
+
+        if (res.length > limit) {
+            setHasNext(true);
+            setLatestVaults(res.slice(0, limit));
+        } else {
+            setHasNext(false);
+            setLatestVaults(res);
+        }
+    }
 
     useEffect(() => {
-        getLatestVault(1, 3).then(data => {
-            console.log("latestVaults:", data);
-            setLatestVaults(data);
-        });
-    }, []);
+        loadVaults(page);
+    }, [page]);
 
 
     function createKey() {
@@ -102,7 +136,14 @@ export default function KeyManager({ onKeyReady }) {
                     <div style={{ marginTop: 8, fontSize: 12 }}>{status}</div>
                 </div>
             </ASCIIBox>
-            <LatestVaults vaults={latestVaults} />
+            <LatestVaults
+                vaults={latestVaults}
+                page={page}
+                hasNext={hasNext}
+                onNext={() => setPage((p) => p + 1)}
+                onPrev={() => setPage((p) => Math.max(1, p - 1))}
+            />
+
 
         </>
     );
